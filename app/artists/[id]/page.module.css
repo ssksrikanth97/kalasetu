@@ -1,0 +1,124 @@
+.container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.header {
+    background: #800000;
+    color: white;
+    padding: 3rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: white;
+    color: #800000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    font-weight: 700;
+    border: 4px solid #FFD700;
+    flex-shrink: 0;
+}
+
+.headerInfo {
+    flex: 1;
+}
+
+.name {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.artForm {
+    font-size: 1.25rem;
+    color: #FFD700;
+    margin-bottom: 1rem;
+}
+
+.badges {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.actions {
+    align-self: flex-start;
+}
+
+.bookBtn {
+    background: #FFD700;
+    color: #800000;
+    padding: 1rem 2rem;
+    border-radius: 4px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.bookBtn:hover {
+    transform: scale(1.05);
+    background: #e6c200;
+}
+
+.content {
+    padding: 2rem;
+}
+
+.section {
+    margin-bottom: 3rem;
+}
+
+.sectionTitle {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 0.5rem;
+    display: inline-block;
+}
+
+.bio {
+    line-height: 1.8;
+    color: #4b5563;
+    font-size: 1.1rem;
+}
+
+.placeholderBox {
+    background: #f9fafb;
+    border: 2px dashed #e5e7eb;
+    padding: 3rem;
+    text-align: center;
+    color: #9ca3af;
+    border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+
+    .badges {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
