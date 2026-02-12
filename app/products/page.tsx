@@ -16,23 +16,30 @@ export default function ProductsPage() {
     }, [selectedCategory]);
 
     const fetchProducts = async () => {
-        setLoading(true);
-        let url = "/api/products";
-        if (selectedCategory !== "All") {
-            url += `?category=${encodeURIComponent(selectedCategory)}`;
+        try {
+            setLoading(true);
+            let url = "/api/products";
+            if (selectedCategory !== "All") {
+                url += `?category=${encodeURIComponent(selectedCategory)}`;
+            }
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                setProducts(data.products || []);
+            } else {
+                console.error("Failed to fetch products:", res.status);
+            }
+        } catch (error) {
+            console.error("Fetch products error:", error);
+        } finally {
+            setLoading(false);
         }
-        const res = await fetch(url);
-        if (res.ok) {
-            const data = await res.json();
-            setProducts(data.products || []);
-        }
-        setLoading(false);
     };
 
     return (
         <div className={styles.container}>
             <header className={styles.header}>
-                <h1 className={styles.title}>Cultural Marketplace</h1>
+                <h1 className={styles.title}>KalaSetu Store</h1>
                 <p className={styles.subtitle}>Authentic products directly from artisans</p>
 
                 <div className={styles.categories}>

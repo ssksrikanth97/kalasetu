@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaClient, UserRole } from "@prisma/client";
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
+import bcrypt from "bcryptjs";
 
 console.log("DATABASE_URL:", process.env.DATABASE_URL);
 
@@ -23,13 +24,16 @@ async function main() {
     await prisma.instituteProfile.deleteMany();
     await prisma.user.deleteMany();
 
+    const adminPassword = await bcrypt.hash("admin123", 10);
+    const userPassword = await bcrypt.hash("password123", 10);
+
     // 1. Create Admin
     const admin = await prisma.user.create({
         data: {
             name: "Super Admin",
             email: "admin@kalasetu.com",
-            password: "password123", // Plain text as per auth.ts
-            role: UserRole.ADMIN,
+            password: adminPassword,
+            role: "ADMIN",
             emailVerified: new Date(),
         },
     });
@@ -40,8 +44,8 @@ async function main() {
         data: {
             name: "Ravi Shankar",
             email: "artist@kalasetu.com",
-            password: "password123",
-            role: UserRole.ARTIST,
+            password: userPassword,
+            role: "ARTIST",
             emailVerified: new Date(),
             artistProfile: {
                 create: {
@@ -62,8 +66,8 @@ async function main() {
         data: {
             name: "Gandharva Mahavidyalaya",
             email: "institute@kalasetu.com",
-            password: "password123",
-            role: UserRole.INSTITUTE,
+            password: userPassword,
+            role: "INSTITUTE",
             emailVerified: new Date(),
             instituteProfile: {
                 create: {
@@ -81,14 +85,17 @@ async function main() {
         data: {
             name: "Rahul Verma",
             email: "seeker@kalasetu.com",
-            password: "password123",
-            role: UserRole.SEEKER,
+            password: userPassword,
+            role: "SEEKER",
             emailVerified: new Date(),
         },
     });
     console.log(`Created Seeker: ${seekerUser.email}`);
 
     // 5. Create Products for Artist
+    const artistProfile = await prisma.artistProfile.findUnique({ where: { userId: artistUser.id } });
+    if (!artistProfile) throw new Error("Artist profile not found");
+
     await prisma.product.createMany({
         data: [
             {
@@ -97,7 +104,7 @@ async function main() {
                 price: 500,
                 category: "Instruments",
                 stock: 50,
-                artistId: (await prisma.artistProfile.findUnique({ where: { userId: artistUser.id } }))?.id,
+                artistId: artistProfile.id,
                 imageUrl: "https://placehold.co/600x400?text=Sitar+Strings",
             },
             {
@@ -106,12 +113,67 @@ async function main() {
                 price: 1200,
                 category: "Books",
                 stock: 20,
-                artistId: (await prisma.artistProfile.findUnique({ where: { userId: artistUser.id } }))?.id,
+                artistId: artistProfile.id,
                 imageUrl: "https://placehold.co/600x400?text=Theory+Book",
             },
+            {
+                name: "Tabla Set (Professional)",
+                description: "High-quality Dayan and Bayan with heavy copper.",
+                price: 15000,
+                category: "Instruments",
+                stock: 5,
+                artistId: artistProfile.id,
+                imageUrl: "https://placehold.co/600x400?text=Tabla+Set",
+            }
         ],
     });
     console.log("Created sample products");
+
+    // 6. Create Bookings
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const nextWeek = new Date(today);
+    nextWeek.setDate(today.getDate() + 7);
+
+    await prisma.booking.createMany({
+        data: [
+            {
+                seekerId: seekerUser.id,
+                artistId: artistProfile.id,
+                startDate: tomorrow,
+                endDate: new Date(tomorrow.getTime() + 2 * 60 * 60 * 1000), // 2 hours
+                status: "PENDING",
+                totalPrice: 4000,
+            },
+            {
+                seekerId: seekerUser.id,
+                artistId: artistProfile.id,
+                startDate: nextWeek,
+                endDate: new Date(nextWeek.getTime() + 3 * 60 * 60 * 1000), // 3 hours
+                status: "ACCEPTED",
+                totalPrice: 6000,
+            },
+            {
+                seekerId: seekerUser.id,
+                artistId: artistProfile.id,
+                startDate: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+                endDate: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000 + 1 * 60 * 60 * 1000),
+                status: "COMPLETED",
+                totalPrice: 2000,
+            },
+            {
+                seekerId: seekerUser.id,
+                artistId: artistProfile.id,
+                startDate: new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000), // 2 weeks later
+                endDate: new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000),
+                status: "CANCELLED",
+                totalPrice: 8000,
+            }
+        ]
+    });
+    console.log("Created sample bookings");
 
     console.log("Seeding finished.");
 }

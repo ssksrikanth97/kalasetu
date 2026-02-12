@@ -2,24 +2,30 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import styles from "../auth.module.css";
+import styles from "./register.module.css";
 import Link from "next/link";
 
 export default function RegisterPage() {
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [role, setRole] = useState("SEEKER"); // Default role
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        password: "",
+        role: "SEEKER",
+    });
     const router = useRouter();
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        // Call API to create user
         const res = await fetch("/api/auth/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, email, password, role }),
+            body: JSON.stringify(formData),
         });
 
         if (res.ok) {
@@ -33,67 +39,107 @@ export default function RegisterPage() {
     return (
         <div className={styles.container}>
             <div className={styles.card}>
-                <h1 className={styles.title}>Join KalaSetu</h1>
-
-                <form onSubmit={handleSubmit} className={styles.form}>
-                    <div className={styles.formGroup}>
-                        <label htmlFor="name" className={styles.label}>Full Name</label>
-                        <input
-                            id="name"
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className={styles.input}
-                            required
-                        />
+                {/* Header */}
+                <header className={styles.header}>
+                    <div className={styles.headerContent}>
+                        <h1>Join KalaSetu</h1>
+                        <p>Become part of India's premier classical arts community</p>
                     </div>
-
-                    <div className={styles.formGroup}>
-                        <label htmlFor="email" className={styles.label}>Email</label>
-                        <input
-                            id="email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className={styles.input}
-                            required
-                        />
-                    </div>
-
-                    <div className={styles.formGroup}>
-                        <label htmlFor="password" className={styles.label}>Password</label>
-                        <input
-                            id="password"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className={styles.input}
-                            required
-                        />
-                    </div>
-
-                    <div className={styles.formGroup}>
-                        <label htmlFor="role" className={styles.label}>I am a...</label>
-                        <select
-                            id="role"
-                            value={role}
-                            onChange={(e) => setRole(e.target.value)}
-                            className={styles.select}
-                        >
-                            <option value="SEEKER">Seeker (Explorer/Client)</option>
-                            <option value="ARTIST">Artist (Performer)</option>
-                            <option value="INSTITUTE">Institute (School/Org)</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" className={styles.button}>
-                        Create Account
+                    <button className={styles.closeBtn} onClick={() => router.push("/")}>
+                        ✕
                     </button>
-                </form>
+                </header>
 
-                <div className={styles.link}>
-                    Already have an account? <Link href="/login">Sign in</Link>
-                </div>
+                {/* Form */}
+                <form className={styles.form} onSubmit={handleSubmit}>
+                    <div className={styles.stepIndicator}>
+                        <div className={styles.stepNumber}>1</div>
+                        <span className={styles.stepText}>Account Details</span>
+                    </div>
+
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>
+                            FULL NAME <span className={styles.required}>*</span>
+                        </label>
+                        <div className={styles.inputWrapper}>
+                            <span className={styles.inputIcon}>👤</span>
+                            <input
+                                type="text"
+                                name="name"
+                                className={`${styles.input} ${styles.withIcon}`}
+                                placeholder="Enter your full name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>
+                            EMAIL ADDRESS <span className={styles.required}>*</span>
+                        </label>
+                        <div className={styles.inputWrapper}>
+                            <span className={styles.inputIcon}>✉️</span>
+                            <input
+                                type="email"
+                                name="email"
+                                className={`${styles.input} ${styles.withIcon}`}
+                                placeholder="Enter your email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>
+                            PASSWORD <span className={styles.required}>*</span>
+                        </label>
+                        <div className={styles.inputWrapper}>
+                            <span className={styles.inputIcon}>🔒</span>
+                            <input
+                                type="password"
+                                name="password"
+                                className={`${styles.input} ${styles.withIcon}`}
+                                placeholder="Minimum 8 characters"
+                                value={formData.password}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>
+                            I AM A... <span className={styles.required}>*</span>
+                        </label>
+                        <div className={styles.inputWrapper}>
+                            <span className={styles.inputIcon}>🎭</span>
+                            <select
+                                name="role"
+                                className={`${styles.input} ${styles.withIcon} ${styles.select}`}
+                                value={formData.role}
+                                onChange={handleChange}
+                            >
+                                <option value="SEEKER">Seeker (Explorer/Client)</option>
+                                <option value="ARTIST">Artist (Performer)</option>
+                                <option value="INSTITUTE">Institute (School/Org)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <footer className={styles.footer}>
+                        <button type="submit" className={styles.nextBtn}>
+                            Create Account <span>→</span>
+                        </button>
+                    </footer>
+
+                    <div className={styles.loginLink}>
+                        Already have an account? <Link href="/login">Sign in</Link>
+                    </div>
+                </form>
             </div>
         </div>
     );

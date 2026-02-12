@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
     try {
@@ -25,13 +26,15 @@ export async function POST(req: Request) {
             );
         }
 
+        // Hash password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         // Create user
-        // TODO: Hash password before saving (e.g., using bcrypt)
         const user = await prisma.user.create({
             data: {
                 name,
                 email,
-                password, // RAW PASSWORD FOR MVP - HASH IN PRODUCTION
+                password: hashedPassword,
                 role: role as UserRole || "SEEKER",
             },
         });
